@@ -139,27 +139,15 @@ for k,(name,path,parent) in active_projects.items():
 legacy=DIST/'work/atra/gpu-llm-kernel-tuning/index.html'
 legacy.parent.mkdir(parents=True,exist_ok=True)
 legacy.write_text('<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=../../hardware-aware-llm-inference/index.html"><title>Hardware-aware LLM Inference</title><a href="../../hardware-aware-llm-inference/index.html">Hardware-aware LLM Inference</a></html>',encoding='utf-8')
-profile=BeautifulSoup(parser.render((SRC/'profile.md').read_text(encoding='utf-8')),'html.parser')
+profile_source=(SRC/'profile.md').read_text(encoding='utf-8')
+sidebar, marker, markdown_body=profile_source.partition('<!-- profile-body -->')
+assert marker, 'Missing profile-body marker'
+profile=BeautifulSoup(parser.render(sidebar),'html.parser')
 role=esc(profile.h1.get_text())
-sections={}
-for heading in profile.find_all('h2'):
-    items=[]
-    for item in heading.next_siblings:
-        if getattr(item,'name',None)=='h2':break
-        items.append(str(item))
-    sections[heading.get_text().lower()]=''.join(items).strip()
-work=BeautifulSoup(sections['projects'],'html.parser')
-posts=[]
-for heading in work.find_all('h3'):
-    items=[]
-    for item in heading.next_siblings:
-        if getattr(item,'name',None)=='h3':break
-        if getattr(item,'name',None)=='p':items.append(item)
-    link=items[-1].find('a')
-    assert link and link.get('href')
-    posts.append('<li><a href="'+esc(link['href'])+'">'+esc(heading.get_text())+'</a>'+''.join(str(p) for p in items[:-1])+'</li>')
+focus=profile.find('ul')
+assert focus is not None, 'Missing profile focus list'
 lenia_core=next(s for s in re.findall(r'<script>(.*?)</script>',template,re.S) if 'class LeniaWorld' in s)
 profile_palette=specimen_script.split('const SPECIMENS =',1)[0]
-profile_data={'role':role,'intro':sections['intro'],'focus':sections['focus'],'approach':sections['approach'],'projects':'<ul class="projects">'+''.join(posts)+'</ul>','specimen_script':f'<script>{lenia_core}{profile_palette}</script>'}
+profile_data={'role':role,'focus':str(focus),'markdown_body':parser.render(markdown_body.strip()),'specimen_script':f'<script>{lenia_core}{profile_palette}</script>'}
 pout=DIST/'profile'/'index.html';pout.parent.mkdir(exist_ok=True);pout.write_text(re.sub(r'\{\{([a-z_]+)\}\}',lambda m:profile_data[m[1]],(SRC/'templates'/'profile.html').read_text(encoding='utf-8')),encoding='utf-8')
 print(f'Built home + {len(active_projects)} project pages + profile.')
