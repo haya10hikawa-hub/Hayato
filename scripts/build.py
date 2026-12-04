@@ -154,8 +154,10 @@ for heading in work.find_all('h3'):
     items=[]
     for item in heading.next_siblings:
         if getattr(item,'name',None)=='h3':break
-        items.append(str(item))
-    posts.append('<article class="post">'+str(heading)+''.join(items).strip()+'</article>')
-profile_data={'role':role,'intro':sections['intro'],'focus':sections['focus'],'approach':sections['approach'],'projects':''.join(posts)}
+        if getattr(item,'name',None)=='p':items.append(item)
+    link=items[-1].find('a')
+    assert link and link.get('href')
+    posts.append('<li><a href="'+esc(link['href'])+'">'+esc(heading.get_text())+'</a>'+''.join(str(p) for p in items[:-1])+'</li>')
+profile_data={'role':role,'intro':sections['intro'],'focus':sections['focus'],'approach':sections['approach'],'projects':'<ul class="projects">'+''.join(posts)+'</ul>','specimen_script':f'<script>{specimen_script}</script>'}
 pout=DIST/'profile'/'index.html';pout.parent.mkdir(exist_ok=True);pout.write_text(re.sub(r'\{\{([a-z_]+)\}\}',lambda m:profile_data[m[1]],(SRC/'templates'/'profile.html').read_text(encoding='utf-8')),encoding='utf-8')
 print(f'Built home + {len(active_projects)} project pages + profile.')
