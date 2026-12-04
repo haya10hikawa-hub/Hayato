@@ -85,7 +85,6 @@ for k,d in original.items():
 home_css='''\n/* V26: page navigation instead of inline project bodies. */
 #works .project-page-link{min-height:var(--row-height);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;text-decoration:none;font-size:var(--title);line-height:1.2;font-weight:550;color:#eee;letter-spacing:-.025em}#works .project-page-link.has-sources>.journey-title{max-width:calc(100% - 30px - var(--source-count)*38px)}#works .page-arrow{font-size:18px;color:#969696;flex:none}#works .project-page-link:focus-visible{outline-offset:3px}@media(max-width:700px){#works .project-page-link{padding:0 12px}#works .project-page-link.has-sources>.journey-title{max-width:calc(100% - 24px - var(--source-count)*31px)}}\n'''
 home=template[:match.start()]+str(section)+template[match.end():]
-home=home.replace('<a href="#about">プロフィール</a>','')
 home=re.sub(r'<section class="about" id="about">.*?</section>', '', home, flags=re.S)
 home=home.replace('<h1 id="portfolio-name">Hayato Hikawa</h1>', '<h1 id="portfolio-name"><a class="profile-name-link" href="profile/index.html" aria-label="Hayato Hikawa のプロフィール">Hayato Hikawa</a></h1>')
 home_css+="""
