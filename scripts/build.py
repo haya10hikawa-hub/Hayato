@@ -20,6 +20,7 @@ projects={
  'rocket-pcb':('PCB ART WORK DESIGN','work/rocket/pcb/index.html','rocket'),
 }
 from stack_layout import read_stack, read_references, reference_html
+from presentation import focus_icons, decorate_tables
 active_roots={key for _,key,_ in read_stack(SRC)}
 for layer, key, title in read_stack(SRC):
     _, path, parent = projects[key]
@@ -132,7 +133,7 @@ for k,(name,path,parent) in active_projects.items():
     elif parent:
         related=f'<section class="related"><h2>親プロジェクト</h2><a href="{esc(url(parent))}">{esc(projects[parent][0])}<span aria-hidden="true">↗</span></a></section>'
     icon=f'<canvas aria-hidden="true" class="specimen-canvas" data-species="{parent_key}" width="144" height="144"></canvas>' if not parent else ''
-    data={'title':esc(name),'question':esc(question(k)),'profile':esc(rel('profile/index.html')),'home':esc(rel('index.html')),'nav':nav,'crumb':crumb,'title_markup':titles[k],'sources':f'<div class="sources" aria-label="原本へのリンク">{links[k]}</div>' if links[k] else '', 'specimen':icon,'body':str(body),'related':related,'toc':''.join(toc),'specimen_script':f'<script>{specimen_script}</script>' if icon else ''}
+    data={'title':esc(name),'question':esc(question(k)),'profile':esc(rel('profile/index.html')),'home':esc(rel('index.html')),'nav':nav,'crumb':crumb,'title_markup':titles[k],'sources':f'<div class="sources" aria-label="原本へのリンク">{links[k]}</div>' if links[k] else '', 'specimen':icon,'body':decorate_tables(str(body)),'related':related,'toc':''.join(toc),'specimen_script':f'<script>{specimen_script}</script>' if icon else ''}
     if parent and not links[k]:data['sources']=''
     result=re.sub(r'\{\{([a-z_]+)\}\}',lambda m:data[m[1]],detail)
     target=DIST/path;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(result,encoding='utf-8')
@@ -148,6 +149,6 @@ focus=profile.find('ul')
 assert focus is not None, 'Missing profile focus list'
 lenia_core=next(s for s in re.findall(r'<script>(.*?)</script>',template,re.S) if 'class LeniaWorld' in s)
 profile_palette=specimen_script.split('const SPECIMENS =',1)[0]
-profile_data={'role':role,'focus':str(focus),'markdown_body':parser.render(markdown_body.strip()),'specimen_script':f'<script>{lenia_core}{profile_palette}</script>'}
+profile_data={'role':role,'focus':focus_icons(focus,template),'markdown_body':parser.render(markdown_body.strip()),'specimen_script':f'<script>{lenia_core}{profile_palette}</script>'}
 pout=DIST/'profile'/'index.html';pout.parent.mkdir(exist_ok=True);pout.write_text(re.sub(r'\{\{([a-z_]+)\}\}',lambda m:profile_data[m[1]],(SRC/'templates'/'profile.html').read_text(encoding='utf-8')),encoding='utf-8')
 print(f'Built home + {len(active_projects)} project pages + profile.')
