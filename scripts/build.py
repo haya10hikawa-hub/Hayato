@@ -140,21 +140,22 @@ legacy=DIST/'work/atra/gpu-llm-kernel-tuning/index.html'
 legacy.parent.mkdir(parents=True,exist_ok=True)
 legacy.write_text('<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=../../hardware-aware-llm-inference/index.html"><title>Hardware-aware LLM Inference</title><a href="../../hardware-aware-llm-inference/index.html">Hardware-aware LLM Inference</a></html>',encoding='utf-8')
 profile=BeautifulSoup(parser.render((SRC/'profile.md').read_text(encoding='utf-8')),'html.parser')
-# Hide profile links to inactive projects without altering the Markdown original.
-inactive_profile_links={relative('profile/index.html',v[1]) for k,v in projects.items() if k not in active_projects}
-for para in list(profile.find_all('p')):
-    anchors=para.find_all('a')
-    if anchors and all(a.get('href') in inactive_profile_links for a in anchors):
-        para.decompose()
-    else:
-        for a in anchors:
-            if a.get('href') in inactive_profile_links: a.decompose()
-first=profile.find('p');first['class']='intro';blocks=[str(first.extract())]
-for heading in list(profile.find_all('h2')):
+role=esc(profile.h1.get_text())
+sections={}
+for heading in profile.find_all('h2'):
     items=[]
-    for item in list(heading.next_siblings):
+    for item in heading.next_siblings:
         if getattr(item,'name',None)=='h2':break
-        items.append(str(item.extract()))
-    blocks.append('<section class="lens">'+str(heading.extract())+'<div>'+''.join(items)+'</div></section>')
-pout=DIST/'profile'/'index.html';pout.parent.mkdir(exist_ok=True);pout.write_text((SRC/'templates'/'profile.html').read_text(encoding='utf-8').replace('{{content}}',''.join(blocks)),encoding='utf-8')
+        items.append(str(item))
+    sections[heading.get_text().lower()]=''.join(items).strip()
+work=BeautifulSoup(sections['projects'],'html.parser')
+posts=[]
+for heading in work.find_all('h3'):
+    items=[]
+    for item in heading.next_siblings:
+        if getattr(item,'name',None)=='h3':break
+        items.append(str(item))
+    posts.append('<article class="post">'+str(heading)+''.join(items).strip()+'</article>')
+profile_data={'role':role,'intro':sections['intro'],'focus':sections['focus'],'approach':sections['approach'],'projects':''.join(posts)}
+pout=DIST/'profile'/'index.html';pout.parent.mkdir(exist_ok=True);pout.write_text(re.sub(r'\{\{([a-z_]+)\}\}',lambda m:profile_data[m[1]],(SRC/'templates'/'profile.html').read_text(encoding='utf-8')),encoding='utf-8')
 print(f'Built home + {len(active_projects)} project pages + profile.')

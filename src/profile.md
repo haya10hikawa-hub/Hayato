@@ -1,25 +1,37 @@
+# AI Systems / Performance Engineering
+
+## Intro
+
 理解できなかったものが、理解できるようになる瞬間が好きです。自分が使いたいと思えるものを作り、それが誰かの体験や生活を支えるものになればと思っています。
 
-## 01　仕組みを理解する
+## Focus
 
-推論の遅さをモデルの能力だけで説明せず、実測によって原因を切り分ける。GPU研究では、測定環境を疑うこと自体が研究の一部になった。
+- AI Systems：LLM推論基盤、GPUカーネル、量子化
+- Model Research：LoRA、RFT、モデル評価
+- Software：AIシステム、情報と判断の設計
+- Languages：C、Go
+- Framework / DB：React、SQLite
 
-[Hardware-aware LLM Inference — 測定と反証](../work/hardware-aware-llm-inference/index.html)
+## Projects
 
-## 02　問題の境界を定める
+### Hardware-aware LLM Inference
 
-Atraが対象とするのは情報の量ではなく、判断に必要な状態を再構築する負担。既存ツールの置き換えではなく、その間に必要な役割を設計する。
+Radeon VII上で量子化演算や同期処理を分析。GCN向け累算精度の個別変更でPrefillが30.3%改善しました（ローカル実測、第三者による再現は未確認）。
 
-[Atra — 問題設定とアーキテクチャ](../work/atra/index.html)
+[研究詳細](../work/hardware-aware-llm-inference/index.html)
 
-## 03　結果を疑い、検証する
+### LLM Training & Evaluation
 
-LLM研究ではモデルの出力を製品の判断と分離する。合成データでの結果や未確認の報告値を、実務での性能と同一視しない。
+LoRAによる判断モデルの学習、教材の品質、計算の外部化を比較。合成評価と実データで結果が異なる場合も記録しています。
 
-[LLM Training — 評価と採用の境界](../work/atra/llm-training/index.html)
+[研究詳細](../work/atra/llm-training/index.html)
 
-## 04　実際に使う状況を考える
+### Atra
 
-電子回路の制作では、設計上の正しさだけでなく、現場で状態を確認し、問題を切り分けられることを重視する。
+複数のツールに分散した情報から、判断・行動に必要な仕事の文脈を形成するソフトウェアを開発・検証しています。
 
-[CanSat — 制作と検証](../work/cansat/index.html) · [Rocket — 制作記録](../work/rocket/index.html)
+[プロジェクト詳細](../work/atra/index.html)
+
+## Approach
+
+推論の遅さをモデルの能力だけで説明せず、実測によって原因を切り分ける。情報の量ではなく、判断に必要な状態を再構築する負担を考える。合成データの結果と実務上の性能を同一視しない。設計の正しさだけでなく、実際に使う状況で問題を切り分けられることを重視する。
