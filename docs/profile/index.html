@@ -83,10 +83,12 @@ const avatar=document.querySelector('#specimen-avatar');
 const canvas=avatar.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
 const world=new LeniaWorld(40,40),palette=specimenPalette();
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const cutoff=.018;
-let paused=motion.matches,visible=true,last=0,body=[],camera=null;
+const cutoff=.018,stepMs=1000/12,followMs=280;
+let paused=motion.matches,visible=true,last=null,elapsed=0;
+let previous=null,current=null,camera=null,zoom=1;
 const wrap=(x,n)=>((x%n)+n)%n;
 const delta=(x,n)=>wrap(x+n/2,n)-n/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
 // Eight-connected components on the periodic lattice, with unwrapped coordinates.
 function retainOne(){
   const {w,h,n,state}=world,seen=new Uint8Array(n);let best=[],bestMass=0;
@@ -107,29 +109,73 @@ function retainOne(){
   for(let i=0;i<n;i++)if(state[i]>=cutoff&&!keep[i])state[i]=0;
   return best;
 }
-function resetLife(){world.clear();world.seed(20,20);for(let i=0;i<12;i++)world.step();body=retainOne();camera=null;}
-function advanceLife(){world.step();body=retainOne();if(!body.length)resetLife();}
-function drawLife(){
-  const cell=canvas.width/world.w;ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);
-  if(!body.length)return;
-  // Follow the live body, not the torus seam. Keep some natural travel inside the circle.
-  const xs=body.map(p=>p[1]),ys=body.map(p=>p[2]);
-  const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
-  if(!camera)camera=[cx,cy];
-  let dx=delta(cx-camera[0],world.w),dy=delta(cy-camera[1],world.h);
-  const length=Math.hypot(dx,dy),limit=3;
-  if(length>limit){camera=[cx-dx*limit/length,cy-dy*limit/length];dx*=limit/length;dy*=limit/length;}
-  const extent=Math.max(...body.map(p=>Math.hypot(p[1]-cx+dx,p[2]-cy+dy)));
-  const scale=Math.min(1,18/(extent+1));const size=cell*scale;
-  for(const [p,x,y] of body){
-    const c=palette[Math.round(world.state[p]*255)];ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;
-    ctx.fillRect(canvas.width/2+(x-cx+dx-.5)*size,canvas.height/2+(y-cy+dy-.5)*size,size-.6*scale,size-.6*scale);
+
+// Follow the density-weighted centroid on an unwrapped, continuous coordinate system.
+function snapshot(body,reference){
+  let x=0,y=0,mass=0;
+  const density=new Float32Array(world.n);
+  for(const [p,bx,by] of body){
+    const v=world.state[p];density[p]=v;mass+=v;x+=v*bx;y+=v*by;
+  }
+  x/=mass;y/=mass;
+  if(reference){x=reference.x+delta(x-reference.x,world.w);y=reference.y+delta(y-reference.y,world.h);}
+  let extent=0;
+  for(const [p,bx,by] of body){
+    extent=Math.max(extent,Math.hypot(delta(bx-x,world.w),delta(by-y,world.h)));
+  }
+  return {density,x,y,extent};
+}
+function resetLife(){
+  world.clear();world.seed(20,20);for(let i=0;i<12;i++)world.step();
+  const body=retainOne();current=snapshot(body,null);previous=current;
+  camera={x:current.x,y:current.y};zoom=1;elapsed=0;
+}
+function advanceLife(){
+  world.step();const body=retainOne();
+  if(!body.length){resetLife();return false;}
+  previous=current;current=snapshot(body,previous);return true;
+}
+// Bilinear sampling in the moving organism's local frame avoids double images at the torus seam.
+function sample(frame,dx,dy){
+  const x=frame.x+dx,y=frame.y+dy,ix=Math.floor(x),iy=Math.floor(y);
+  const fx=x-ix,fy=y-iy,w=world.w,h=world.h,d=frame.density;
+  const a=wrap(iy,h)*w,b=wrap(iy+1,h)*w,l=wrap(ix,w),r=wrap(ix+1,w);
+  return lerp(lerp(d[a+l],d[a+r],fx),lerp(d[b+l],d[b+r],fx),fy);
+}
+function drawLife(alpha,dt){
+  const x=lerp(previous.x,current.x,alpha),y=lerp(previous.y,current.y,alpha);
+  const blend=1-Math.exp(-dt/followMs);
+  camera.x=lerp(camera.x,x,blend);camera.y=lerp(camera.y,y,blend);
+  let dx=x-camera.x,dy=y-camera.y;
+  const distance=Math.hypot(dx,dy),limit=3;
+  if(distance>limit){dx*=limit/distance;dy*=limit/distance;camera.x=x-dx;camera.y=y-dy;}
+  const extent=lerp(previous.extent,current.extent,alpha);
+  const safe=Math.min(1,17.5/(Math.max(previous.extent,current.extent)+limit+1));
+  const desired=Math.min(1,17.5/(extent+limit+1));
+  zoom=Math.min(safe,lerp(zoom,desired,blend));
+  const size=canvas.width/world.w*zoom;
+  ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);
+  // Interpolate density as well as translation; keep the original tiled visual language.
+  for(let j=-world.h/2;j<world.h/2;j++)for(let i=-world.w/2;i<world.w/2;i++){
+    const v=lerp(sample(previous,i,j),sample(current,i,j),alpha);
+    if(v<cutoff)continue;
+    const c=palette[Math.round(Math.min(1,v)*255)];
+    ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;
+    ctx.fillRect(canvas.width/2+(i+dx-.5)*size,canvas.height/2+(j+dy-.5)*size,size-.6*zoom,size-.6*zoom);
   }
 }
-function syncLife(){avatar.setAttribute('aria-pressed',String(paused));document.querySelector('#life-status').textContent=paused?'click to play':'click to pause';}
+function syncLife(){last=null;avatar.setAttribute('aria-pressed',String(paused));document.querySelector('#life-status').textContent=paused?'click to play':'click to pause';}
 avatar.addEventListener('click',()=>{paused=!paused;syncLife();});
 motion.addEventListener('change',e=>{paused=e.matches;syncLife();});
-new IntersectionObserver(([e])=>{visible=e.isIntersecting;}).observe(avatar);
-function frameLife(t){if(visible&&!document.hidden&&!paused&&t-last>=1000/12){last=t;advanceLife();drawLife();}requestAnimationFrame(frameLife);}
-resetLife();drawLife();syncLife();requestAnimationFrame(frameLife);
+new IntersectionObserver(([e])=>{visible=e.isIntersecting;last=null;}).observe(avatar);
+document.addEventListener('visibilitychange',()=>{last=null;});
+function frameLife(t){
+  if(visible&&!document.hidden&&!paused){
+    const dt=last===null?0:Math.min(t-last,stepMs*3);last=t;elapsed+=dt;
+    while(elapsed>=stepMs){elapsed-=stepMs;if(!advanceLife())break;}
+    drawLife(Math.min(1,elapsed/stepMs),dt);
+  }else last=null;
+  requestAnimationFrame(frameLife);
+}
+resetLife();drawLife(0,0);syncLife();requestAnimationFrame(frameLife);
 </script></body></html>
