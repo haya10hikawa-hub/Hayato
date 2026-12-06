@@ -1,0 +1,18 @@
+{
+  "base_url": "https://haya10hikawa-hub.github.io/Hayato/",
+  "person": {
+    "@type": "Person",
+    "@id": "https://haya10hikawa-hub.github.io/Hayato/profile/index.html#person",
+    "name": "樋川颯人",
+    "alternateName": [
+      "Hayato Hikawa",
+      "HikawaHayato"
+    ],
+    "url": "https://haya10hikawa-hub.github.io/Hayato/profile/index.html",
+    "description": "LLM推論の高速化、言語モデルの学習・評価、AIシステムの開発に取り組んでいます。",
+    "sameAs": [
+      "https://github.com/haya10hikawa-hub"
+    ]
+  },
+  "description": "樋川颯人（Hayato Hikawa / HikawaHayato）のポートフォリオ。LLM推論最適化、GPUカーネル、モデル学習・評価、Atraの開発記録。"
+}
