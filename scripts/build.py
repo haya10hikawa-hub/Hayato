@@ -151,4 +151,6 @@ lenia_core=next(s for s in re.findall(r'<script>(.*?)</script>',template,re.S) i
 profile_palette=specimen_script.split('const SPECIMENS =',1)[0]
 profile_data={'role':role,'focus':focus_icons(focus,template),'markdown_body':parser.render(markdown_body.strip()),'specimen_script':f'<script>{lenia_core}{profile_palette}</script>'}
 pout=DIST/'profile'/'index.html';pout.parent.mkdir(exist_ok=True);pout.write_text(re.sub(r'\{\{([a-z_]+)\}\}',lambda m:profile_data[m[1]],(SRC/'templates'/'profile.html').read_text(encoding='utf-8')),encoding='utf-8')
+from seo import apply_seo
+apply_seo(DIST, SRC, active_projects, question)
 print(f'Built home + {len(active_projects)} project pages + profile.')
