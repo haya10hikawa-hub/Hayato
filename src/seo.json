@@ -14,5 +14,6 @@
       "https://github.com/haya10hikawa-hub"
     ]
   },
-  "description": "樋川颯人（Hayato Hikawa / HikawaHayato）のポートフォリオ。LLM推論最適化、GPUカーネル、モデル学習・評価、Atraの開発記録。"
+  "description": "樋川颯人（Hayato Hikawa / HikawaHayato）のポートフォリオ。LLM推論最適化、GPUカーネル、モデル学習・評価、Atraの開発記録。",
+  "profile_description": "樋川颯人（Hayato Hikawa）のプロフィール。GPU上のLLM推論高速化、モデル学習・評価、Atraの設計と検証について、研究記録と原本へのリンクを掲載。"
 }

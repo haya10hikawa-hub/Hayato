@@ -59,6 +59,7 @@ def main():
     urls = [n.text for n in ET.parse(DIST / 'sitemap.xml').findall('s:url/s:loc', ns)]
     assert len(urls) == len(set(urls)) and urls, 'duplicate/empty sitemap'
     titles = set()
+    descriptions = set()
     checked = 0
     for url in urls:
         assert url.startswith(BASE), url
@@ -69,6 +70,8 @@ def main():
         titles.add(page.title)
         for field in ('description', 'robots', 'og:title', 'og:description', 'og:url', 'og:type'):
             assert page.meta.get(field), (path, field)
+        assert page.meta['description'] not in descriptions, (path, 'duplicate description')
+        descriptions.add(page.meta['description'])
         assert 'noindex' not in page.meta['robots'], path
         assert page.meta['og:url'] == url, path
         assert page.main and len(page.data) == 1 and PID in json.dumps(page.data, ensure_ascii=False), path
@@ -90,6 +93,14 @@ def main():
                 other = Page(target.read_text(encoding='utf-8'))
                 assert unquote(parsed.fragment) in other.ids, (path, href)
             checked += 1
+    # The identity must appear in ordinary visible page content, not just metadata/footer.
+    from bs4 import BeautifulSoup
+    for relative in ('index.html', 'profile/index.html'):
+        soup = BeautifulSoup((DIST / relative).read_text(encoding='utf-8'), 'html.parser')
+        for node in soup.select('script, style, footer, [hidden], [aria-hidden=true]'):
+            node.decompose()
+        assert '樋川颯人' in soup.main.get_text(' ', strip=True), relative
+        assert 'Hayato Hikawa' in soup.main.get_text(' ', strip=True), relative
     for path in DIST.rglob('*.html'):
         page = Page(path.read_text(encoding='utf-8'))
         if BASE + path.relative_to(DIST).as_posix() not in urls:
