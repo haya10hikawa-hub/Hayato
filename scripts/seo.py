@@ -12,8 +12,8 @@ def apply_seo(dist, src, active_projects, question):
     sid = root + 'index.html#website'
     desc = config['description']
     entries = [
-        ('index.html', '樋川颯人 | Hayato Hikawa', desc, 'home', ''),
-        ('profile/index.html', 'Profile | 樋川颯人 (Hayato Hikawa)', desc, 'profile', ''),
+        ('index.html', '樋川颯人 | Hayato Hikawa - AI Systems', desc, 'home', ''),
+        ('profile/index.html', 'プロフィール・技術活動 | 樋川颯人 (Hayato Hikawa)', config['profile_description'], 'profile', ''),
     ]
     entries.extend((path, name + ' | 樋川颯人 (Hayato Hikawa)', question(key), 'project', name)
                    for key, (name, path, _) in active_projects.items())
