@@ -102,7 +102,11 @@ def main():
         assert '樋川颯人' in soup.main.get_text(' ', strip=True), relative
         assert 'Hayato Hikawa' in soup.main.get_text(' ', strip=True), relative
     for path in DIST.rglob('*.html'):
-        page = Page(path.read_text(encoding='utf-8'))
+        source = path.read_text(encoding='utf-8')
+        # Google ownership verification files are not indexable content pages.
+        if path.parent == DIST and path.name.startswith('google') and source.strip() == 'google-site-verification: ' + path.name:
+            continue
+        page = Page(source)
         if BASE + path.relative_to(DIST).as_posix() not in urls:
             assert 'noindex' in (page.meta.get('robots') or '') or page.canon and page.canon[0] in urls, path
     print(f'{len(urls)} canonical pages; {checked} local links checked.')
