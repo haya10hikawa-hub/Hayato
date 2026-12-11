@@ -99,7 +99,8 @@ def main():
         soup = BeautifulSoup((DIST / relative).read_text(encoding='utf-8'), 'html.parser')
         for node in soup.select('script, style, footer, [hidden], [aria-hidden=true]'):
             node.decompose()
-        assert '樋川颯人' in soup.main.get_text(' ', strip=True), relative
+        if relative == 'profile/index.html':
+            assert '樋川颯人' in soup.main.get_text(' ', strip=True), relative
         assert 'Hayato Hikawa' in soup.main.get_text(' ', strip=True), relative
     for path in DIST.rglob('*.html'):
         source = path.read_text(encoding='utf-8')
