@@ -5,6 +5,8 @@
     "@id": "https://haya10hikawa-hub.github.io/Hayato/profile/index.html#person",
     "name": "樋川颯人",
     "alternateName": [
+      "ひかわ はやと",
+      "ひかわはやと",
       "Hayato Hikawa",
       "HikawaHayato"
     ],
@@ -22,8 +24,8 @@
       "Performance engineering"
     ]
   },
-  "description": "樋川颯人（Hayato Hikawa / HikawaHayato）のポートフォリオ。LLM推論最適化、GPUカーネル、モデル学習・評価、Atraの開発記録。",
-  "profile_description": "樋川颯人（Hayato Hikawa）のプロフィール。GPU上のLLM推論高速化、モデル学習・評価、Atraの設計と検証について、研究記録と原本へのリンクを掲載。",
+  "description": "樋川颯人（ひかわ はやと）の技術ポートフォリオ。神山まるごと高専での学びを背景に、LLMの学習・評価、推論高速化、GPUカーネル、Atraの研究開発と実験記録を公開。",
+  "profile_description": "樋川颯人（ひかわ はやと）のプロフィールと技術活動。LLM推論の高速化、モデル学習・評価、AIシステムの研究開発と実験記録。",
   "pages": {
     "index.html": {
       "lastmod": "2026-12-11"
@@ -33,7 +35,7 @@
     },
     "work/hardware-aware-llm-inference/index.html": {
       "lastmod": "2026-12-11",
-      "description": "樋川颯人（Hayato Hikawa）によるGPU上のLLM推論最適化の研究記録。Radeon VII、Vulkan量子化演算、FP32累算、CPUサンプリングの実測と適用範囲。",
+      "description": "樋川颯人（ひかわ はやと）によるGPU上のLLM推論最適化の研究記録。Radeon VII、Vulkan量子化演算、FP32累算、CPUサンプリングの実測と適用範囲。",
       "topics": [
         "LLM inference",
         "AMD Radeon VII",
@@ -84,5 +86,6 @@
         "https://github.com/haya10hikawa-hub/Atra-llmLab/blob/92a9f03ddcfc4b9ab186db7f458199baadb79e38/runs/gemma4-12b/rft-method-c.md"
       ]
     }
-  }
+  },
+  "site_name": "樋川颯人（ひかわ はやと）"
 }

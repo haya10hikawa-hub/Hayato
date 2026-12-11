@@ -11,11 +11,12 @@ def apply_seo(dist, src, active_projects, question):
     pid = person['@id']
     sid = root + 'index.html#website'
     desc = config['description']
+    site_name = config['site_name']
     entries = [
-        ('index.html', '樋川颯人 | Hayato Hikawa - AI Systems', desc, 'home', ''),
-        ('profile/index.html', 'プロフィール・技術活動 | 樋川颯人 (Hayato Hikawa)', config['profile_description'], 'profile', ''),
+        ('index.html', site_name + '｜技術ポートフォリオ', desc, 'home', ''),
+        ('profile/index.html', 'プロフィール・技術活動｜' + site_name, config['profile_description'], 'profile', ''),
     ]
-    entries.extend((path, name + ' | 樋川颯人 (Hayato Hikawa)', question(key), 'project', name)
+    entries.extend((path, name + '｜' + site_name, question(key), 'project', name)
                    for key, (name, path, _) in active_projects.items())
 
     def esc(value):
@@ -36,7 +37,7 @@ def apply_seo(dist, src, active_projects, question):
         article_id = url + '#article'
         crumb_id = url + '#breadcrumb'
         website = {'@type': 'WebSite', '@id': sid, 'url': root + 'index.html',
-                   'name': 'Hayato Hikawa', 'alternateName': ['樋川颯人', 'HikawaHayato'],
+                   'name': site_name, 'alternateName': ['樋川颯人', 'ひかわ はやと', 'Hayato Hikawa', 'HikawaHayato'],
                    'publisher': {'@id': pid}, 'inLanguage': 'ja'}
         page = {'@type': 'ProfilePage' if kind == 'profile' else 'WebPage',
                 '@id': page_id, 'url': url, 'name': title, 'description': description,
@@ -68,9 +69,10 @@ def apply_seo(dist, src, active_projects, question):
         tags = [
             meta('description', description), meta('robots', 'index, follow, max-image-preview:large'),
             f'<link rel="canonical" href="{esc(url)}">',
+            f'<link rel="icon" type="image/svg+xml" sizes="any" href="{esc(root + "assets/favicon.svg")}">',
             meta('og:title', title, True), meta('og:description', description, True),
             meta('og:url', url, True), meta('og:type', {'project':'article','profile':'profile','home':'website'}[kind], True),
-            meta('og:locale', 'ja_JP', True), meta('og:site_name', 'Hayato Hikawa', True),
+            meta('og:locale', 'ja_JP', True), meta('og:site_name', site_name, True),
             meta('twitter:card', 'summary'), meta('twitter:title', title),
             meta('twitter:description', description),
             '<script type="application/ld+json">' + json_ld(data) + '</script>',
