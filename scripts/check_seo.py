@@ -2,7 +2,11 @@
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
+import argparse
+from datetime import date
 import json
+import re
+import subprocess
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,7 +60,15 @@ class Page(HTMLParser):
 
 def main():
     ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
-    urls = [n.text for n in ET.parse(DIST / 'sitemap.xml').findall('s:url/s:loc', ns)]
+    records = ET.parse(DIST / 'sitemap.xml').findall('s:url', ns)
+    urls = [n.findtext('s:loc', namespaces=ns) for n in records]
+    for record, url in zip(records, urls):
+        assert url and url.startswith(BASE), url
+        expected = CONFIG.get('pages', {}).get(url[len(BASE):], {}).get('lastmod')
+        actual = record.findtext('s:lastmod', namespaces=ns)
+        assert actual == expected, (url, 'lastmod mismatch')
+        if actual:
+            assert date.fromisoformat(actual) <= date.today(), (url, 'future lastmod')
     assert len(urls) == len(set(urls)) and urls, 'duplicate/empty sitemap'
     titles = set()
     descriptions = set()
@@ -74,7 +86,26 @@ def main():
         descriptions.add(page.meta['description'])
         assert 'noindex' not in page.meta['robots'], path
         assert page.meta['og:url'] == url, path
-        assert page.main and len(page.data) == 1 and PID in json.dumps(page.data, ensure_ascii=False), path
+        assert page.main and len(page.data) == 1, path
+        nodes = page.data[0]['@graph']
+        assert all('@id' in node for node in nodes), path
+        by_id = {node['@id']: node for node in nodes}
+        assert len(by_id) == len(nodes), (path, 'duplicate graph IDs')
+        assert by_id[PID] == CONFIG['person'], path
+        assert by_id[url + '#page']['url'] == url, path
+        assert by_id[url + '#page']['description'] == page.meta['description'], path
+        assert by_id[BASE + 'index.html#website']['url'] == BASE + 'index.html', path
+        if url == BASE + 'profile/index.html':
+            assert by_id[url + '#page']['mainEntity'] == {'@id': PID}, path
+        elif url != BASE + 'index.html':
+            article = by_id[url + '#article']
+            assert 'Article' in article['@type'], path
+            assert article['author']['@id'] == PID, path
+            assert article['mainEntityOfPage'] == {'@id': url + '#page'}, path
+            assert set(article.get('citation', [])) <= set(page.links), (path, 'citation not present on page')
+            crumbs = by_id[url + '#breadcrumb']['itemListElement']
+            assert [x['position'] for x in crumbs] == list(range(1, len(crumbs) + 1)), path
+            assert crumbs[-1]['item'] == url, path
         for href in page.links:
             parsed = urlsplit(href)
             if parsed.scheme or parsed.netloc:
@@ -113,5 +144,25 @@ def main():
     print(f'{len(urls)} canonical pages; {checked} local links checked.')
 
 
+def check_unchanged_ui(baseline):
+    """For SEO-only changes, compare every published HTML file with a Git baseline."""
+    ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+    urls = [n.text for n in ET.parse(DIST / 'sitemap.xml').findall('s:url/s:loc', ns)]
+    for url in urls:
+        relative = url[len(BASE):]
+        previous = subprocess.check_output(['git', 'show', baseline + ':docs/' + relative], cwd=ROOT)
+        current = (DIST / relative).read_bytes()
+        # All content from the first style element onward must remain identical,
+        # including all CSS, body markup, visible text and executable JavaScript.
+        assert b'<style' in previous and b'<style' in current, relative
+        assert previous[previous.index(b'<style'):] == current[current.index(b'<style'):], (relative, 'UI changed')
+    print(f'{len(urls)} pages: CSS/body/JavaScript byte-identical to {baseline}.')
+
+
 if __name__ == '__main__':
+    cli = argparse.ArgumentParser()
+    cli.add_argument('--unchanged-ui-from', metavar='GIT_REF')
+    args = cli.parse_args()
     main()
+    if args.unchanged_ui_from:
+        check_unchanged_ui(args.unchanged_ui_from)
