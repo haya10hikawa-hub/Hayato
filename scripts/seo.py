@@ -30,22 +30,41 @@ def apply_seo(dist, src, active_projects, question):
 
     for path, title, description, kind, headline in entries:
         url = root + path
-        common = {'@context': 'https://schema.org'}
-        if kind == 'profile':
-            data = {**common, '@type': 'ProfilePage', '@id': url + '#page', 'url': url,
-                    'name': title, 'description': description, 'mainEntity': person, 'inLanguage': 'ja'}
-        elif kind == 'home':
-            data = {**common, '@graph': [
-                {'@type': 'WebSite', '@id': sid, 'url': url, 'name': 'Hayato Hikawa',
-                 'alternateName': '樋川颯人', 'publisher': {'@id': pid}},
-                {'@type': 'WebPage', '@id': url + '#page', 'url': url, 'name': title,
-                 'description': description, 'isPartOf': {'@id': sid},
-                 'about': {'@id': pid}, 'inLanguage': 'ja'}, person]}
+        spec = config.get('pages', {}).get(path, {})
+        description = spec.get('description', description)
+        page_id = url + '#page'
+        article_id = url + '#article'
+        crumb_id = url + '#breadcrumb'
+        website = {'@type': 'WebSite', '@id': sid, 'url': root + 'index.html',
+                   'name': 'Hayato Hikawa', 'alternateName': ['樋川颯人', 'HikawaHayato'],
+                   'publisher': {'@id': pid}, 'inLanguage': 'ja'}
+        page = {'@type': 'ProfilePage' if kind == 'profile' else 'WebPage',
+                '@id': page_id, 'url': url, 'name': title, 'description': description,
+                'isPartOf': {'@id': sid}, 'inLanguage': 'ja'}
+        nodes = [website, page, person]
+        project_urls = [root + entry[0] for entry in entries if entry[3] == 'project']
+        if kind == 'home':
+            page['about'] = {'@id': pid}
+            page['relatedLink'] = [root + 'profile/index.html'] + project_urls
+        elif kind == 'profile':
+            page['mainEntity'] = {'@id': pid}
+            page['relatedLink'] = project_urls
         else:
-            data = {**common, '@type': 'TechArticle', '@id': url + '#article', 'url': url,
-                    'headline': headline, 'description': description,
-                    'author': {'@type': 'Person', '@id': pid, 'name': person['name'], 'url': person['url']},
-                    'mainEntityOfPage': {'@type': 'WebPage', '@id': url}, 'inLanguage': 'ja'}
+            page['mainEntity'] = {'@id': article_id}
+            page['breadcrumb'] = {'@id': crumb_id}
+            article = {'@type': ['Article', 'TechArticle'], '@id': article_id, 'url': url,
+                       'headline': headline, 'description': description,
+                       'author': {'@type': 'Person', '@id': pid, 'name': person['name'], 'url': person['url']},
+                       'mainEntityOfPage': {'@id': page_id}, 'isPartOf': {'@id': sid}, 'inLanguage': 'ja'}
+            if spec.get('topics'):
+                article['about'] = [{'@type': 'Thing', 'name': topic} for topic in spec['topics']]
+            if spec.get('citations'):
+                article['citation'] = spec['citations']
+            nodes.extend([article, {'@type': 'BreadcrumbList', '@id': crumb_id,
+                           'itemListElement': [
+                               {'@type': 'ListItem', 'position': 1, 'name': 'Projects', 'item': root + 'index.html'},
+                               {'@type': 'ListItem', 'position': 2, 'name': headline, 'item': url}]}])
+        data = {'@context': 'https://schema.org', '@graph': nodes}
         tags = [
             meta('description', description), meta('robots', 'index, follow, max-image-preview:large'),
             f'<link rel="canonical" href="{esc(url)}">',
@@ -83,5 +102,8 @@ def apply_seo(dist, src, active_projects, question):
                           '</head><body>\n' + content + '\n</body></html>\n', encoding='utf-8')
 
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    xml += ''.join(f'  <url><loc>{esc(root + path)}</loc></url>\n' for path, *_ in entries)
+    for path, *_ in entries:
+        lastmod = config.get('pages', {}).get(path, {}).get('lastmod')
+        date_tag = f'<lastmod>{esc(lastmod)}</lastmod>' if lastmod else ''
+        xml += f'  <url><loc>{esc(root + path)}</loc>{date_tag}</url>\n'
     (dist / 'sitemap.xml').write_text(xml + '</urlset>\n', encoding='utf-8')

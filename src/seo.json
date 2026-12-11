@@ -12,8 +12,77 @@
     "description": "LLM推論の高速化、言語モデルの学習・評価、AIシステムの開発に取り組んでいます。",
     "sameAs": [
       "https://github.com/haya10hikawa-hub"
+    ],
+    "knowsAbout": [
+      "LLM inference",
+      "GPU kernels",
+      "Model training",
+      "Model evaluation",
+      "AI systems",
+      "Performance engineering"
     ]
   },
   "description": "樋川颯人（Hayato Hikawa / HikawaHayato）のポートフォリオ。LLM推論最適化、GPUカーネル、モデル学習・評価、Atraの開発記録。",
-  "profile_description": "樋川颯人（Hayato Hikawa）のプロフィール。GPU上のLLM推論高速化、モデル学習・評価、Atraの設計と検証について、研究記録と原本へのリンクを掲載。"
+  "profile_description": "樋川颯人（Hayato Hikawa）のプロフィール。GPU上のLLM推論高速化、モデル学習・評価、Atraの設計と検証について、研究記録と原本へのリンクを掲載。",
+  "pages": {
+    "index.html": {
+      "lastmod": "2026-12-11"
+    },
+    "profile/index.html": {
+      "lastmod": "2026-12-11"
+    },
+    "work/hardware-aware-llm-inference/index.html": {
+      "lastmod": "2026-12-11",
+      "description": "樋川颯人（Hayato Hikawa）によるGPU上のLLM推論最適化の研究記録。Radeon VII、Vulkan量子化演算、FP32累算、CPUサンプリングの実測と適用範囲。",
+      "topics": [
+        "LLM inference",
+        "AMD Radeon VII",
+        "Vulkan",
+        "GPU kernels",
+        "CPU sampling"
+      ],
+      "citations": [
+        "https://github.com/haya10hikawa-hub/llm-gpu-tuning/tree/master/gfx906-radeon-vii/bonsai-2-27b",
+        "https://github.com/haya10hikawa-hub/llm-gpu-tuning/blob/master/gfx906-radeon-vii/patches/gcn-f16acc.patch",
+        "https://github.com/haya10hikawa-hub/llm-gpu-tuning/blob/master/gfx906-radeon-vii/qwen3.8-27b/docs/findings.md",
+        "https://github.com/haya10hikawa-hub/llm-gpu-tuning/blob/master/gfx906-radeon-vii/bonsai-2-27b/patches/0019-sampling-apply-penalties-to-the-penalized-tokens-onl.patch",
+        "https://github.com/haya10hikawa-hub/llm-gpu-tuning/blob/master/gfx906-radeon-vii/bonsai-2-27b/results/sampler_cpu.csv",
+        "https://github.com/haya10hikawa-hub/llm-gpu-tuning/blob/master/gfx906-radeon-vii/bonsai-2-27b/docs/optimizations.md",
+        "https://github.com/haya10hikawa-hub/llm-gpu-tuning/blob/master/gfx906-radeon-vii/bonsai-2-27b/patches/0036-vulkan-fix-nondeterministic-prefill-logits-changed-b.patch",
+        "https://github.com/haya10hikawa-hub/llm-gpu-tuning/blob/master/AGENTS.md",
+        "https://github.com/haya10hikawa-hub/llm-gpu-tuning/tree/master/gfx906-radeon-vii/bonsai-2-27b/patches"
+      ]
+    },
+    "work/atra/index.html": {
+      "lastmod": "2026-12-11",
+      "description": "Atraの設計・開発記録。SlackやGitHubなどに分散した情報から仕事の文脈を形成し、判断・行動・結果確認を支援するソフトウェア。",
+      "topics": [
+        "Atra",
+        "Work Formation",
+        "Agent Collaboration",
+        "AI systems"
+      ],
+      "citations": [
+        "https://ht5a.github.io/atra-site/"
+      ]
+    },
+    "work/atra/llm-training/index.html": {
+      "lastmod": "2026-12-11",
+      "description": "Atra-llmLabの言語モデル学習・評価記録。LoRA、Gemma 4、外部計算、適応的推論、RFTの実験結果と制約を掲載。",
+      "topics": [
+        "LLM training",
+        "Model evaluation",
+        "LoRA",
+        "Gemma 4",
+        "Reinforced fine-tuning"
+      ],
+      "citations": [
+        "https://github.com/haya10hikawa-hub/Atra-llmLab/blob/effe4cbb4d4a37dad59fdf92215ede810096abbf/runs/d1-3b/trap0.md",
+        "https://github.com/haya10hikawa-hub/Atra-llmLab/blob/10dcf5f1784c16a09589f6651671fbcebedbe192/runs/gemma-4-12b/g12L2.md",
+        "https://github.com/haya10hikawa-hub/Atra-llmLab/blob/92a9f03ddcfc4b9ab186db7f458199baadb79e38/runs/gemma4-12b/adaptive.md",
+        "https://github.com/haya10hikawa-hub/Atra-llmLab/blob/92a9f03ddcfc4b9ab186db7f458199baadb79e38/runs/gemma4-12b/compute-diagnosis.md",
+        "https://github.com/haya10hikawa-hub/Atra-llmLab/blob/92a9f03ddcfc4b9ab186db7f458199baadb79e38/runs/gemma4-12b/rft-method-c.md"
+      ]
+    }
+  }
 }
