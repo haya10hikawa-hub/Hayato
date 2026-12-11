@@ -1,0 +1,30 @@
+name: SEO full build and schema audit
+on:
+  push:
+    branches: [audit/seo-build-20261211]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build and validation dependencies
+        run: python -m pip install -r requirements.txt rdflib
+      - name: Full build
+        run: python scripts/build.py
+      - name: Check generated SEO and original UI
+        if: always()
+        run: python scripts/check_seo.py --unchanged-ui-from 7f7321dae137ad1091300c304a386953b4d99154
+      - name: Check regenerated output
+        if: always()
+        run: git diff --exit-code -- docs
+      - name: Parse JSON-LD with RDFLib and verify Schema.org vocabulary
+        if: always()
+        run: python scripts/validate_schema.py
