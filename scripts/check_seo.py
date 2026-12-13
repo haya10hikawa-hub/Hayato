@@ -95,7 +95,7 @@ def main():
         assert by_id[url + '#page']['url'] == url, path
         assert by_id[url + '#page']['description'] == page.meta['description'], path
         assert by_id[BASE + 'index.html#website']['url'] == BASE + 'index.html', path
-        if url == BASE + 'profile/index.html':
+        if url in (BASE + 'profile/index.html', BASE + CONFIG['english_profile']['path']):
             assert by_id[url + '#page']['mainEntity'] == {'@id': PID}, path
         elif url != BASE + 'index.html':
             article = by_id[url + '#article']
@@ -126,13 +126,18 @@ def main():
             checked += 1
     # The identity must appear in ordinary visible page content, not just metadata/footer.
     from bs4 import BeautifulSoup
-    for relative in ('index.html', 'profile/index.html'):
+    for relative in ('index.html', 'profile/index.html', CONFIG['english_profile']['path']):
         soup = BeautifulSoup((DIST / relative).read_text(encoding='utf-8'), 'html.parser')
         for node in soup.select('script, style, footer, [hidden], [aria-hidden=true]'):
             node.decompose()
         if relative == 'profile/index.html':
             assert '樋川颯人' in soup.main.get_text(' ', strip=True), relative
         assert 'Hayato Hikawa' in soup.main.get_text(' ', strip=True), relative
+    for relative in ('profile/index.html', CONFIG['english_profile']['path']):
+        soup = BeautifulSoup((DIST / relative).read_text(encoding='utf-8'), 'html.parser')
+        actual = {tag['hreflang']: tag['href'] for tag in soup.select('link[rel=alternate][hreflang]')}
+        assert actual == {'ja': BASE + 'profile/index.html', 'en': BASE + CONFIG['english_profile']['path'], 'x-default': BASE + 'profile/index.html'}, relative
+    assert 'Hikawa Hayato' in CONFIG['person']['alternateName']
     for path in DIST.rglob('*.html'):
         source = path.read_text(encoding='utf-8')
         # Google ownership verification files are not indexable content pages.
@@ -150,13 +155,17 @@ def check_unchanged_ui(baseline):
     urls = [n.text for n in ET.parse(DIST / 'sitemap.xml').findall('s:url/s:loc', ns)]
     for url in urls:
         relative = url[len(BASE):]
-        previous = subprocess.check_output(['git', 'show', baseline + ':docs/' + relative], cwd=ROOT)
+        result = subprocess.run(['git', 'show', baseline + ':docs/' + relative], cwd=ROOT, capture_output=True)
+        if result.returncode != 0:
+            assert relative == CONFIG['english_profile']['path'], (relative, 'unexpected missing baseline')
+            continue
+        previous = result.stdout
         current = (DIST / relative).read_bytes()
         # All content from the first style element onward must remain identical,
         # including all CSS, body markup, visible text and executable JavaScript.
         assert b'<style' in previous and b'<style' in current, relative
         assert previous[previous.index(b'<style'):] == current[current.index(b'<style'):], (relative, 'UI changed')
-    print(f'{len(urls)} pages: CSS/body/JavaScript byte-identical to {baseline}.')
+    print(f'Existing pages: CSS/body/JavaScript byte-identical to {baseline}.')
 
 
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-# Hayato Hikawa | 樋川颯人
+# Hayato Hikawa (Hikawa Hayato) | 樋川颯人
 
 [Portfolio / 公式ポートフォリオ](https://haya10hikawa-hub.github.io/Hayato/index.html)
 
@@ -10,7 +10,7 @@ LLM推論最適化、GPUカーネル、モデル学習・評価、Atraの開発�
 - [LLM Training & Evaluation](https://haya10hikawa-hub.github.io/Hayato/work/atra/llm-training/index.html) — モデル学習・評価と推論コスト
 - [Atra](https://haya10hikawa-hub.github.io/Hayato/work/atra/index.html) — 分散した仕事の文脈形成と判断支援
 
-[Profile](https://haya10hikawa-hub.github.io/Hayato/profile/index.html)
+[日本語プロフィール](https://haya10hikawa-hub.github.io/Hayato/profile/index.html) · [English profile](https://haya10hikawa-hub.github.io/Hayato/en/profile/index.html)
 
 ## Build
 

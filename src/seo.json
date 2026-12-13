@@ -8,12 +8,14 @@
       "ひかわ はやと",
       "ひかわはやと",
       "Hayato Hikawa",
-      "HikawaHayato"
+      "HikawaHayato",
+      "Hikawa Hayato"
     ],
     "url": "https://haya10hikawa-hub.github.io/Hayato/profile/index.html",
     "description": "LLM推論の高速化、言語モデルの学習・評価、AIシステムの開発に取り組んでいます。",
     "sameAs": [
-      "https://github.com/haya10hikawa-hub"
+      "https://github.com/haya10hikawa-hub",
+      "https://huggingface.co/haya10-hikawa"
     ],
     "knowsAbout": [
       "LLM inference",
@@ -85,7 +87,15 @@
         "https://github.com/haya10hikawa-hub/Atra-llmLab/blob/92a9f03ddcfc4b9ab186db7f458199baadb79e38/runs/gemma4-12b/compute-diagnosis.md",
         "https://github.com/haya10hikawa-hub/Atra-llmLab/blob/92a9f03ddcfc4b9ab186db7f458199baadb79e38/runs/gemma4-12b/rft-method-c.md"
       ]
+    },
+    "en/profile/index.html": {
+      "description": "Hayato Hikawa (Hikawa Hayato, 樋川颯人) works on LLM inference optimization, GPU kernels, language model training and evaluation, and Atra. Explore technical projects, experiments, and implementation records."
     }
   },
-  "site_name": "樋川颯人（ひかわ はやと）"
+  "site_name": "樋川颯人（ひかわ はやと）",
+  "english_profile": {
+    "path": "en/profile/index.html",
+    "title": "Hayato Hikawa (Hikawa Hayato) | AI Systems & Performance Engineering",
+    "description": "Hayato Hikawa (Hikawa Hayato, 樋川颯人) works on LLM inference optimization, GPU kernels, language model training and evaluation, and Atra. Explore technical projects, experiments, and implementation records."
+  }
 }

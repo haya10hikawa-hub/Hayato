@@ -19,6 +19,11 @@ def apply_seo(dist, src, active_projects, question):
     entries.extend((path, name + '｜' + site_name, question(key), 'project', name)
                    for key, (name, path, _) in active_projects.items())
 
+    english = config['english_profile']
+    entries.append((english['path'], english['title'], english['description'], 'profile_en', ''))
+    en_url = root + english['path']
+    ja_url = root + 'profile/index.html'
+
     def esc(value):
         return html.escape(str(value), quote=True)
 
@@ -31,23 +36,24 @@ def apply_seo(dist, src, active_projects, question):
 
     for path, title, description, kind, headline in entries:
         url = root + path
+        lang = 'en' if kind == 'profile_en' else 'ja'
         spec = config.get('pages', {}).get(path, {})
         description = spec.get('description', description)
         page_id = url + '#page'
         article_id = url + '#article'
         crumb_id = url + '#breadcrumb'
         website = {'@type': 'WebSite', '@id': sid, 'url': root + 'index.html',
-                   'name': site_name, 'alternateName': ['樋川颯人', 'ひかわ はやと', 'Hayato Hikawa', 'HikawaHayato'],
+                   'name': site_name, 'alternateName': ['樋川颯人', 'ひかわ はやと', 'Hayato Hikawa', 'HikawaHayato', 'Hikawa Hayato'],
                    'publisher': {'@id': pid}, 'inLanguage': 'ja'}
-        page = {'@type': 'ProfilePage' if kind == 'profile' else 'WebPage',
+        page = {'@type': 'ProfilePage' if kind in ('profile', 'profile_en') else 'WebPage',
                 '@id': page_id, 'url': url, 'name': title, 'description': description,
-                'isPartOf': {'@id': sid}, 'inLanguage': 'ja'}
+                'isPartOf': {'@id': sid}, 'inLanguage': lang}
         nodes = [website, page, person]
         project_urls = [root + entry[0] for entry in entries if entry[3] == 'project']
         if kind == 'home':
             page['about'] = {'@id': pid}
             page['relatedLink'] = [root + 'profile/index.html'] + project_urls
-        elif kind == 'profile':
+        elif kind in ('profile', 'profile_en'):
             page['mainEntity'] = {'@id': pid}
             page['relatedLink'] = project_urls
         else:
@@ -66,22 +72,32 @@ def apply_seo(dist, src, active_projects, question):
                                {'@type': 'ListItem', 'position': 1, 'name': 'Projects', 'item': root + 'index.html'},
                                {'@type': 'ListItem', 'position': 2, 'name': headline, 'item': url}]}])
         data = {'@context': 'https://schema.org', '@graph': nodes}
+        alternates = [f'<link rel="alternate" hreflang="{code}" href="{esc(address)}">'
+                      for code, address in [('ja', ja_url), ('en', en_url), ('x-default', ja_url)]] if kind in ('profile', 'profile_en') else []
         tags = [
             meta('description', description), meta('robots', 'index, follow, max-image-preview:large'),
             f'<link rel="canonical" href="{esc(url)}">',
             f'<link rel="icon" type="image/svg+xml" sizes="any" href="{esc(root + "assets/favicon.svg")}">',
+            *alternates,
             meta('og:title', title, True), meta('og:description', description, True),
-            meta('og:url', url, True), meta('og:type', {'project':'article','profile':'profile','home':'website'}[kind], True),
-            meta('og:locale', 'ja_JP', True), meta('og:site_name', site_name, True),
+            meta('og:url', url, True), meta('og:type', {'project':'article','profile':'profile','profile_en':'profile','home':'website'}[kind], True),
+            meta('og:locale', 'en_US' if lang == 'en' else 'ja_JP', True), meta('og:site_name', 'Hayato Hikawa' if lang == 'en' else site_name, True),
             meta('twitter:card', 'summary'), meta('twitter:title', title),
             meta('twitter:description', description),
             '<script type="application/ld+json">' + json_ld(data) + '</script>',
         ]
         target = dist / path
-        content = target.read_text(encoding='utf-8')
+        if kind == 'profile_en':
+            target.parent.mkdir(parents=True, exist_ok=True)
+            content = (src / 'templates/profile-en.html').read_text(encoding='utf-8')
+        else:
+            content = target.read_text(encoding='utf-8')
         replacement = '<title>' + esc(title) + '</title>\n' + '\n'.join(tags) + '\n'
         content, count = re.subn(r'<title>.*?</title>', lambda _: replacement, content, count=1)
         assert count == 1, path
+        if kind == 'profile_en':
+            target.write_text(content, encoding='utf-8')
+            continue
         name = '樋川颯人 (Hayato Hikawa)' if kind == 'project' else '樋川颯人 / Hayato Hikawa / HikawaHayato'
         content, count = re.subn(r'(© \d{4} )Hayato Hikawa', lambda m: m.group(1) + name, content, count=1)
         assert count == 1, path
