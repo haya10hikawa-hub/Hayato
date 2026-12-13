@@ -1,0 +1,30 @@
+name: AIO full build and identity audit
+on:
+  push:
+    branches: [aio/entity-disambiguation-v4]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt rdflib
+      - name: Full build
+        run: python scripts/build.py
+      - name: SEO, locale and original UI
+        if: always()
+        run: python scripts/check_seo.py --unchanged-ui-from b4f69a551e5522900d17ccd4004cca436106bd20
+      - name: Compare regenerated output
+        if: always()
+        run: git diff --exit-code -- docs
+      - name: Schema.org and RDF
+        if: always()
+        run: python scripts/validate_schema.py
